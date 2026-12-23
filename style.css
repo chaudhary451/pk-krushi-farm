@@ -5,7 +5,7 @@ a{color:inherit;text-underline-offset:4px}
 button,select{font:inherit;color:inherit;cursor:pointer}
 button{padding:0;border:0;background:none}
 img,video,iframe{display:block;width:100%;object-fit:cover;border:0}
-header,footer,nav,.actions,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header,footer,.actions,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 header,footer,.row{justify-content:space-between}
 header{position:fixed;inset:10px 4% auto;z-index:2;background:#fffef1fa;border-radius:48px;padding:5px 20px 5px 6px;font-weight:600;flex-wrap:nowrap;gap:8px;box-shadow:0 4px 24px #102b1d19}
 header a,.pill{text-decoration:none}
@@ -16,7 +16,7 @@ select{background:none;border:1px solid #b5bba9;border-radius:24px;padding:6px}
 .hero small{display:inline-block;background:#112c2266;border:1px solid #ffffff70;border-radius:40px;padding:7px 18px;animation:appear .6s both}
 .hero .actions{justify-content:center;animation:appear .7s .28s both}
 .hero video,.hero:after{position:absolute;inset:0;height:100%;z-index:-2}
-.hero:after{content:"";background:linear-gradient(135deg,#1a3c2abf,#2d6a4f80 50%,#0009);z-index:-1}
+.hero:after{content:"";background:linear-gradient(180deg,#06281966,#092919a8 55%,#031d18cb);z-index:-1}
 h1,h2{font:normal clamp(36px,4.7vw,74px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:14px 0 25px}
 h1{font-size:clamp(48px,8vw,118px);line-height:1}
 em,.hero small{color:var(--gold)}
@@ -66,6 +66,48 @@ nav a:hover,nav a:focus-visible{background:#e3eadb}
 #gallery,#forecast,#location{background:#edf0df}
 #weather{font:normal clamp(48px,7vw,100px) Georgia}
 #visit p{max-width:65ch}
-#contact .pill{justify-self:start}
+
 @media(max-width:780px){.grid .tile:first-child{grid-column:1/-1;aspect-ratio:1.6}}
 @media(max-width:430px){header .brand{font-size:12px;line-height:1.2;max-width:130px;gap:5px}header{padding:4px 10px 4px 4px;font-size:13px}select{max-width:78px}}
+/* Profile links and visitor navigation */
+.shortcuts,.gallery-title,.insta,.ig-action{display:flex;align-items:center;gap:10px}
+.shortcuts{margin-left:auto;gap:24px;font-size:15px}
+@media(min-width:1051px){header #lang{margin-left:10px}}
+.insta,.ig-action{display:inline-flex;text-decoration:none;font-size:15px;font-weight:650;line-height:1.4}
+.insta span{font-size:1.22em}
+.insta:hover,.shortcuts>a:hover{text-decoration:underline}
+.ig-action,header .insta,#contact .insta{padding:11px 18px;border-radius:32px;color:white;background:var(--green)}
+header .insta,#contact .insta{background:linear-gradient(110deg,#6132a9,#b01860 65%,#b33616)}
+#latest .ig-action{background:var(--gold);color:var(--green)}
+#contact .insta{justify-self:center;padding:16px 26px;font-size:18px}
+#contact{background:linear-gradient(115deg,#fff9ea,#f8eddd)}
+nav a:before{content:attr(data-icon);margin-right:7px}
+nav a{display:flex;align-items:center;line-height:1.35}
+.welcome{margin:0 auto 28px;font-size:clamp(16px,1.5vw,21px);max-width:42ch;text-shadow:0 2px 6px #0008}
+.mobile-social{display:none}
+.gallery-title{justify-content:space-between}
+.gallery-title a{font-weight:600;white-space:nowrap}
+.embed,.tile,#farm img{box-shadow:0 12px 32px #062e221a}
+#farming ol{list-style:none;margin:0;padding:0;counter-reset:step}
+#farming li{counter-increment:step;display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid #ffffff35;font-size:18px}
+#farming li:before{content:counter(step,decimal-leading-zero);font:italic 28px Georgia;color:var(--gold)}
+:focus-visible{outline:3px solid #ba7415;outline-offset:4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.pill,.ig-action,.insta,.tile{transition:transform .2s,box-shadow .2s}
+.pill:hover,.ig-action:hover,.insta:hover,.tile:hover{transform:translateY(-3px)}
+}
+@media(max-width:1050px){
+.shortcuts{display:none}
+
+.mobile-social{display:block;margin-top:24px}
+}
+@media(max-width:780px){
+#contact .insta{justify-self:start;font-size:16px}
+#contact h2{margin-bottom:0}
+.gallery-title h2{font-size:clamp(28px,7vw,36px)}
+nav a{font-size:14px;padding:10px 4px}
+.hero small{font-size:11px;letter-spacing:.09em}
+.hero .actions{gap:10px}
+.hero .pill{font-size:13px;padding:12px}
+footer{flex-direction:column;align-items:start}
+}
