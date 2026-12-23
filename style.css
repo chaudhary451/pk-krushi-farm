@@ -34,7 +34,6 @@ section,footer{padding:5vw 7%}
 .split img,.map{height:clamp(310px,35vw,490px)}
 .embed{width:min(100%,390px);margin:auto;background:white;height:560px}
 .embed iframe{height:100%}
-#loadReel{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(#082a1930,#082a19aa),url('images/framehouse01.jpg') center/cover}
 @media(max-width:360px){header .brand{font-size:0}header .brand img{width:56px;height:56px}}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}
 .tile{min-width:0;position:relative;background:#234b3a;aspect-ratio:1.16}
