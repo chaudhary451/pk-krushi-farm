@@ -7,7 +7,7 @@
 <meta name="description" content="Explore PK Krushi Farm House in Dantiwada, Gujarat. Watch farm reels, see the fields and find directions and visitor information.">
 <meta property="og:title" content="PK Krushi Farm House · Dantiwada">
 <link rel="icon" href="images/new%20logo.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=visitor6">
+<link rel="stylesheet" href="style.css?v=visitor7">
 </head>
 <body>
 <header>
@@ -60,8 +60,26 @@
 <section id="gallery"><div class="gallery-title"><h2 data-t="Farm photos|खेत की तस्वीरें|ખેતરના ફોટા"></h2><a href="#videos" data-t="Videos ↓|वीडियो ↓|વિડિયો ↓"></a></div>
 <div class="grid" id="tiles"></div></section>
 <section id="videos"><div class="gallery-title"><h2 data-t="Farm videos|खेत के वीडियो|ખેતરના વિડિયો"></h2><a href="#gallery" data-t="Photos ↑|तस्वीरें ↑|ફોટા ↑"></a></div><div class="grid" id="clips"></div></section>
-<section id="forecast" class="split"><div><small>Dantiwada · Gujarat</small><h2 data-t="Weather at the farm|खेत का मौसम|ખેતરનું હવામાન"></h2></div>
-<div><output id="weather" hidden></output><p id="unavailable" data-t="Weather unavailable|मौसम की जानकारी उपलब्ध नहीं है|હવામાનની માહિતી ઉપલબ્ધ નથી"></p><a href="https://open-meteo.com/">Open-Meteo ↗</a></div></section>
+<section id="forecast">
+<small>Dantiwada · Gujarat</small>
+<h2 data-t="Weather at the farm|खेत का मौसम|ખેતરનું હવામાન"></h2>
+<div class="sky">
+<div id="conditions" hidden>
+<div class="today"><div id="nowIcon"></div><output id="weather"></output><span id="skyLabel"></span></div>
+<dl class="readings"><div><dt data-t="Humidity|नमी|ભેજ"></dt><dd id="stat0"></dd></div>
+<div><dt data-t="Wind|हवा|પવન"></dt><dd id="stat1"></dd></div>
+<div><dt data-t="Rain today|आज बारिश की संभावना|આજે વરસાદની શક્યતા"></dt><dd id="stat2"></dd></div>
+<div><dt data-t="Sunrise|सूर्योदय|સૂર્યોદય"></dt><dd id="stat3"></dd></div>
+<div><dt data-t="Sunset|सूर्यास्त|સૂર્યાસ્ત"></dt><dd id="stat4"></dd></div></dl>
+<h3 data-t="7-day forecast|7 दिन का पूर्वानुमान|7 દિવસની આગાહી"></h3>
+<div id="week"></div>
+<div class="row"><span data-t="High / Low · Rain chance|अधिकतम / न्यूनतम · बारिश की संभावना|મહત્તમ / લઘુત્તમ · વરસાદની શક્યતા"></span>
+<span><span data-t="Last updated|अंतिम अपडेट|છેલ્લું અપડેટ"></span> <time id="asOf"></time> IST</span></div>
+</div>
+<p id="wxStatus" role="status" data-t="Checking weather…|मौसम की जानकारी आ रही है…|હવામાનની માહિતી મેળવી રહ્યા છીએ…"></p>
+<button id="retryWeather" class="pill" hidden data-t="Try again|फिर से देखें|ફરી પ્રયાસ કરો"></button>
+<a class="credit" href="https://open-meteo.com/">Open-Meteo ↗</a>
+</div></section>
 <section class="dark split" id="visit">
 <div><small>Dantiwada · Gujarat · 385510</small><h2 data-t="Before you visit|आने से पहले|મુલાકાત પહેલાં"></h2>
 <p data-t="Message us on Instagram to confirm visiting hours, available facilities and the entrance before you travel.|निकलने से पहले Instagram पर समय, सुविधाओं और प्रवेश का रास्ता पूछ लें।|નીકળતા પહેલાં Instagram પર મુલાકાતનો સમય, સુવિધાઓ અને પ્રવેશનો રસ્તો પૂછી લો."></p>
@@ -75,6 +93,6 @@
 </main>
 <footer><a class="brand" href="#home"><img loading="lazy" src="images/new%20logo.png" alt="">PK Krushi Farm House</a><a class="insta" href="https://www.instagram.com/pk.krushi.farm/" target="_blank" rel="noopener"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg> @pk.krushi.farm ↗</a><a href="#home" data-t="Back to top ↑|ऊपर जाएँ ↑|ઉપર જાઓ ↑"></a></footer>
 <dialog id="viewer" aria-label="Farm gallery"><div id="screen"></div><div class="row"><button class="round" id="prev" aria-label="Previous">←</button><span id="count"></span><button class="round" id="next" aria-label="Next">→</button><button class="round" id="close" aria-label="Close">✕</button></div></dialog>
-<script src="script.js?v=visitor6"></script>
+<script src="script.js?v=visitor7"></script>
 </body>
 </html>
