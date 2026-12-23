@@ -1,7 +1,4 @@
 const $ = id => document.getElementById(id);
-const menu=$('menu');
-document.addEventListener('click',e=>{if(!menu.contains(e.target)||e.target.closest('a'))menu.open=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
 const language = $('lang');
 function translate(){
   document.documentElement.lang = language.value;
@@ -31,28 +28,38 @@ new IntersectionObserver(([entry])=>{
 
 const allMedia=['images/framehouse03.jpg','video/frameHOusereel.mp4','images/framehouse01.jpg','video/HarshadChhapri%20.mp4','images/pic1.jpg','video/FramehouseReel2%20.mp4'];
 const viewer=$('viewer'), screenBox=$('screen');
-let media=[],current=0,startX;
-// Keep one browser history entry per gallery session, even after swiping.
-function show(i,restoring=false){
-  current=(i+media.length)%media.length;
-  const src=media[current], video=src.endsWith('.mp4');
-  const item=document.createElement(video?'video':'img');
-  if(video){item.controls=true;item.playsInline=true;item.autoplay=true}
-  else item.alt='PK Krushi Farm '+(current+1);
-  item.src=src;
+const albums={
+  photo:allMedia.filter(path=>!path.endsWith('.mp4')),
+  video:allMedia.filter(path=>path.endsWith('.mp4'))
+};
+let album='photo',current=0,startX;
+function renderSlide(){
+  const media=albums[album];
+  const item=document.createElement(album==='video'?'video':'img');
+  if(album==='video'){
+    item.controls=true;
+    item.playsInline=true;
+    item.autoplay=true;
+  }else item.alt='PK Krushi Farm '+(current+1);
+  item.src=media[current];
   screenBox.replaceChildren(item);
   $('count').textContent=(current+1)+' / '+media.length;
-  if(!restoring){
-    const state={...history.state,pkFarmMedia:src};
-    if(viewer.open)history.replaceState(state,'');
-    else history.pushState(state,'');
-  }
   if(!viewer.open){film.pause();viewer.showModal()}
+}
+function show(index){
+  const length=albums[album].length;
+  current=(index+length)%length;
+  // Only opening a tile adds a history entry. Swiping replaces it.
+  const hash='#'+album+'-'+(current+1);
+  if(viewer.open)history.replaceState(history.state,'',hash);
+  else history.pushState({farmViewer:true},'',hash);
+  renderSlide();
 }
 allMedia.forEach((src,i)=>{
   const tile=document.createElement('button'),video=src.endsWith('.mp4');
+  const group=video?'video':'photo',index=albums[group].indexOf(src);
   tile.className='tile';
-  tile.setAttribute('aria-label',(video?'Video ':'Photo ')+(i+1));
+  tile.setAttribute('aria-label',(video?'Video ':'Photo ')+(index+1));
   const thumb=document.createElement('img');
   thumb.loading='lazy';
   thumb.alt='';
@@ -60,24 +67,26 @@ allMedia.forEach((src,i)=>{
   thumb.src=video?allMedia[i-1]:src;
   tile.append(thumb);
   if(video){const icon=document.createElement('b');icon.textContent='▶';tile.append(icon)}
-  tile.onclick=()=>{media=allMedia.filter(path=>path.endsWith('.mp4')===video);show(media.indexOf(src))};
+  tile.onclick=()=>{album=group;show(index)};
   $(video?'clips':'tiles').append(tile);
 });
 $('prev').onclick=()=>show(current-1);
 $('next').onclick=()=>show(current+1);
 function syncViewer(){
-  const src=history.state?.pkFarmMedia;
-  if(!allMedia.includes(src)){
+  const route=/^#(video|photo)-(\d+)$/.exec(location.hash);
+  if(!route||!albums[route[1]][Number(route[2])-1]){
     if(viewer.open)viewer.close();
     return;
   }
-  media=allMedia.filter(path=>path.endsWith('.mp4')===src.endsWith('.mp4'));
-  show(media.indexOf(src),true);
+  album=route[1];
+  current=Number(route[2])-1;
+  renderSlide();
 }
 function closeViewer(){
   if(!viewer.open)return;
   viewer.close();
-  if(history.state?.pkFarmMedia)history.back();
+  if(history.state?.farmViewer)history.back();
+  else history.replaceState(null,'',album==='video'?'#videos':'#gallery');
 }
 window.addEventListener('popstate',syncViewer);
 $('close').onclick=closeViewer;
@@ -88,8 +97,16 @@ viewer.onclose=()=>{
   screenBox.replaceChildren();
   updateFilm();
 };
-if(history.state?.pkFarmMedia)syncViewer();
+if(/^#(video|photo)-\d+$/.test(location.hash)&&!history.state?.farmViewer){
+  const hash=location.hash;
+  const base=hash.startsWith('#video-')?'videos':'gallery';
+  history.replaceState(null,'','#'+base);
+  $(base).scrollIntoView({behavior:'instant'});
+  history.pushState({farmViewer:true},'',hash);
+}
+syncViewer();
 viewer.onkeydown=e=>{
+  if(e.key==='Escape'&&!document.fullscreenElement){e.preventDefault();closeViewer();return}
   if(e.target.tagName==='VIDEO')return;
   if(e.key==='ArrowLeft')show(current-1);
   if(e.key==='ArrowRight')show(current+1);
