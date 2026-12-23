@@ -34,7 +34,7 @@ section,footer{padding:5vw 7%}
 .split img,.map{height:clamp(310px,35vw,490px)}
 .embed{width:min(100%,390px);margin:auto;background:white;height:560px}
 .embed iframe{height:100%}
-@media(max-width:360px){header .brand{font-size:0}header .brand img{width:56px;height:56px}}
+
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}
 .tile{min-width:0;position:relative;background:#234b3a;aspect-ratio:1.16}
 .tile>*{height:100%;transition:transform .35s}
@@ -60,7 +60,7 @@ section{scroll-margin-top:112px;border-bottom:1px solid #204b3020}
 #visit .pill{justify-self:start}
 #visit p{max-width:65ch}
 @media(max-width:780px){.grid .tile:first-child{grid-column:1/-1;aspect-ratio:1.6}}
-@media(max-width:430px){header .brand{font-size:12px;line-height:1.2;max-width:130px;gap:5px}header{padding:4px 10px 4px 4px;font-size:13px}select{max-width:78px}}
+@media(max-width:430px){header .brand{gap:6px}header{padding:4px 10px 4px 4px;font-size:13px}select{max-width:88px}}
 /* Profile links and visitor navigation */
 .shortcuts,.gallery-title,.insta,.ig-action{display:flex;align-items:center;gap:10px}
 .shortcuts{margin-left:auto;gap:24px;font-size:15px}
@@ -110,8 +110,8 @@ h2{font-weight:500;line-height:1.14;text-wrap:balance}
 :lang(hi) h2,:lang(gu) h2{font-family:"Noto Serif Devanagari","Noto Serif Gujarati",serif;line-height:1.35;letter-spacing:normal;font-style:normal!important}
 .insta svg{flex:none}
 @media(max-width:780px){header .brand{font-size:16px;line-height:1.1}}
-@media(max-width:430px){header .brand{font-size:14px}}
-@media(max-width:360px){header .brand{font-size:0}}
+@media(max-width:430px){header .brand{font-size:clamp(13px,4vw,16px);white-space:nowrap}header .brand img{width:clamp(48px,16vw,62px);height:auto}}
+
 .sky{background:linear-gradient(115deg,#0c352a,#205441);padding:clamp(18px,4vw,54px);border-radius:26px;color:#fffdf3;font-variant-numeric:tabular-nums}
 .sky [hidden]{display:none}
 .today,.readings,#week{display:flex;align-items:center;gap:16px}
