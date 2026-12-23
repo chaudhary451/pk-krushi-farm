@@ -28,13 +28,6 @@ new IntersectionObserver(([entry])=>{
   updateFilm();
 }).observe(film);
 
-$('loadReel').onclick=()=>{
-  const frame=document.createElement('iframe');
-  frame.title='PK Krushi Farm viral reel';
-  frame.allowFullscreen=true;
-  frame.src='https://www.instagram.com/reel/DQRYT_SDL46/embed/';
-  $('loadReel').replaceWith(frame);
-};
 
 const allMedia=['images/framehouse03.jpg','video/frameHOusereel.mp4','images/framehouse01.jpg','video/HarshadChhapri%20.mp4','images/pic1.jpg','video/FramehouseReel2%20.mp4'];
 const viewer=$('viewer'), screenBox=$('screen');
