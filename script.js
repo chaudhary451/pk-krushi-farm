@@ -1,92 +1,101 @@
-// ── LOADER ──
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loader').classList.add('hidden');
-  }, 2200);
+const $ = id => document.getElementById(id);
+const menu=$('menu');
+document.addEventListener('click',e=>{if(!menu.contains(e.target)||e.target.closest('a'))menu.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+const language = $('lang');
+function translate(){
+  document.documentElement.lang = language.value;
+  const index = ['en','hi','gu'].indexOf(language.value);
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=el.dataset.t.split('|')[index]);
+}
+try{const saved=localStorage.getItem('farm-language');if(['en','hi','gu'].includes(saved))language.value=saved;}catch{}
+language.onchange=()=>{translate();try{localStorage.setItem('farm-language',language.value)}catch{}};
+translate();
+
+const film=$('film');
+film.onplay=()=>$('motion').textContent='Ⅱ';
+film.onpause=()=>$('motion').textContent='▶';
+let wanted=!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+let visible=false;
+function updateFilm(){
+  if(wanted && visible && !document.hidden && !$('viewer').open) film.play().catch(()=>{});
+  else film.pause();
+}
+$('motion').onclick=()=>{wanted=film.paused;updateFilm()};
+document.addEventListener('visibilitychange',updateFilm);
+new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  updateFilm();
+}).observe(film);
+
+$('loadReel').onclick=()=>{
+  const frame=document.createElement('iframe');
+  frame.title='PK Krushi Farm viral reel';
+  frame.allowFullscreen=true;
+  frame.src='https://www.instagram.com/reel/DQRYT_SDL46/embed/';
+  $('loadReel').replaceWith(frame);
+};
+
+const allMedia=['images/framehouse03.jpg','video/frameHOusereel.mp4','images/framehouse01.jpg','video/HarshadChhapri%20.mp4','images/pic1.jpg','video/FramehouseReel2%20.mp4'];
+const viewer=$('viewer'), screenBox=$('screen');
+let media=[],current=0,startX;
+function show(i){
+  current=(i+media.length)%media.length;
+  const src=media[current], video=src.endsWith('.mp4');
+  const item=document.createElement(video?'video':'img');
+  if(video){item.controls=true;item.playsInline=true;item.autoplay=true}
+  else item.alt='PK Krushi Farm '+(current+1);
+  item.src=src;
+  screenBox.replaceChildren(item);
+  $('count').textContent=(current+1)+' / '+media.length;
+  if(!viewer.open){film.pause();viewer.showModal()}
+}
+allMedia.forEach((src,i)=>{
+  const tile=document.createElement('button'),video=src.endsWith('.mp4');
+  tile.className='tile';
+  tile.setAttribute('aria-label',(video?'Video ':'Photo ')+(i+1));
+  const thumb=document.createElement('img');
+  thumb.loading='lazy';
+  thumb.alt='';
+  thumb.src=video?allMedia[i-1]:src;
+  tile.append(thumb);
+  if(video){const icon=document.createElement('b');icon.textContent='▶';tile.append(icon)}
+  tile.onclick=()=>{media=allMedia.filter(path=>path.endsWith('.mp4')===video);show(media.indexOf(src))};
+  $(video?'clips':'tiles').append(tile);
 });
+$('prev').onclick=()=>show(current-1);
+$('next').onclick=()=>show(current+1);
+$('close').onclick=()=>viewer.close();
+viewer.onclose=()=>{screenBox.replaceChildren();updateFilm()};
+viewer.onkeydown=e=>{
+  if(e.target.tagName==='VIDEO')return;
+  if(e.key==='ArrowLeft')show(current-1);
+  if(e.key==='ArrowRight')show(current+1);
+};
+screenBox.ontouchstart=e=>startX=e.touches[0].clientX;
+screenBox.ontouchend=e=>{
+  const dx=e.changedTouches[0].clientX-startX;
+  if(Math.abs(dx)>65)show(current+(dx<0?1:-1));
+};
 
-// ── NAVBAR SCROLL ──
-const navbar = document.getElementById('navbar');
-const hamburger = document.getElementById('hamburger');
-const navLinks = document.getElementById('nav-links');
-
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 60);
-  // Active link highlight
-  const sections = document.querySelectorAll('section[id]');
-  let current = '';
-  sections.forEach(s => {
-    if (window.scrollY >= s.offsetTop - 120) current = s.id;
-  });
-  document.querySelectorAll('.nav-links a').forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
-  });
-});
-
-hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('open');
-  navLinks.classList.toggle('open');
-});
-
-// Close nav on link click
-navLinks.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => {
-    hamburger.classList.remove('open');
-    navLinks.classList.remove('open');
-  });
-});
-
-// ── SCROLL REVEAL ──
-const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((e, i) => {
-    if (e.isIntersecting) {
-      setTimeout(() => e.target.classList.add('visible'), e.target.dataset.delay || 0);
-    }
-  });
-}, { threshold: 0.12 });
-
-revealEls.forEach((el, i) => {
-  el.dataset.delay = (i % 4) * 120;
-  revealObserver.observe(el);
-});
-
-// ── GALLERY POPUP ──
-const popup = document.getElementById('popup');
-const popupImg = document.getElementById('popup-img');
-const popupVideo = document.getElementById('popup-video');
-
-function openMedia(type, src) {
-  popup.classList.add('active');
-  if (type === 'img') {
-    popupImg.src = src; popupImg.style.display = 'block';
-    popupVideo.style.display = 'none'; popupVideo.pause();
-  } else {
-    popupVideo.src = src; popupVideo.style.display = 'block'; popupVideo.play();
-    popupImg.style.display = 'none';
+const nearby=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    const target=entry.target;
+    nearby.unobserve(target);
+    if(target.id==='forecast')loadWeather();
+    else target.src=target.dataset.src;
   }
-  document.body.style.overflow = 'hidden';
+},{rootMargin:'300px'});
+nearby.observe($('forecast'));
+nearby.observe(document.querySelector('.map'));
+
+function loadWeather(){
+fetch('https://api.open-meteo.com/v1/forecast?latitude=24.289709&longitude=72.357384&current=temperature_2m')
+.then(r=>r.json()).then(({current})=>{
+  if(Number.isFinite(current?.temperature_2m)){
+    $('weather').textContent=current.temperature_2m+' °C';
+    $('weather').hidden=false;$('unavailable').hidden=true;
+  }
+}).catch(()=>{});
 }
-
-function closePopup() {
-  popup.classList.remove('active');
-  popupVideo.pause(); popupVideo.src = '';
-  popupImg.src = '';
-  document.body.style.overflow = '';
-}
-
-popup.addEventListener('click', (e) => { if (e.target === popup) closePopup(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopup(); });
-
-// ── CONTACT FORM ──
-document.getElementById('contact-form').addEventListener('submit', function(e) {
-  e.preventDefault();
-  const btn = this.querySelector('button[type="submit"]');
-  btn.textContent = '✓ Sent!';
-  btn.style.background = 'linear-gradient(135deg,#2d6a4f,#52b788)';
-  setTimeout(() => {
-    btn.textContent = 'Send Message →';
-    btn.style.background = '';
-    this.reset();
-  }, 3000);
-});
