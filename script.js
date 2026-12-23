@@ -15,7 +15,7 @@ translate();
 const film=$('film');
 film.onplay=()=>$('motion').textContent='Ⅱ';
 film.onpause=()=>$('motion').textContent='▶';
-let wanted=!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+let wanted=!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData && !['slow-2g','2g'].includes(navigator.connection?.effectiveType);
 let visible=false;
 function updateFilm(){
   if(wanted && visible && !document.hidden && !$('viewer').open) film.play().catch(()=>{});
@@ -56,6 +56,7 @@ allMedia.forEach((src,i)=>{
   const thumb=document.createElement('img');
   thumb.loading='lazy';
   thumb.alt='';
+  thumb.decoding='async';
   thumb.src=video?allMedia[i-1]:src;
   tile.append(thumb);
   if(video){const icon=document.createElement('b');icon.textContent='▶';tile.append(icon)}
@@ -109,7 +110,7 @@ const nearby=new IntersectionObserver(entries=>{
   }
 },{rootMargin:'300px'});
 nearby.observe($('forecast'));
-nearby.observe(document.querySelector('.map'));
+document.querySelectorAll('iframe[data-src]').forEach(frame=>nearby.observe(frame));
 
 
 const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=24.289709&longitude=72.357384&timezone=Asia%2FKolkata&forecast_days=7&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset';
