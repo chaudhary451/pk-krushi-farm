@@ -41,9 +41,19 @@
 <div class="embed"><button id="loadReel"><span class="pill" data-t="▶ Play reel|▶ रील चलाएँ|▶ રીલ ચલાવો"></span></button></div>
 </section>
 <section id="latest" class="dark split">
-<div><small>@pk.krushi.farm</small><h2 data-t="Farm updates|खेत की खबरें|ખેતરના સમાચાર"></h2>
-<a class="pill" href="https://www.instagram.com/pk.krushi.farm/" target="_blank" rel="noopener" data-t="Latest on Instagram ↗|Instagram पर नई पोस्ट देखें ↗|Instagram પર નવી પોસ્ટ જુઓ ↗"></a></div>
-<div><img loading="lazy" src="images/framehouse03.jpg" alt="PK Krushi Farm"></div>
+<div><small>@pk.krushi.farm</small><h2 data-t="Farmers’ Day|किसान दिवस|કિસાન દિવસ"></h2>
+<p data-t="A tribute to the farmers who grow our food.|हमारा अन्न उगाने वाले किसानों को नमन।|આપણું અન્ન ઉગાડતા ખેડૂતોને વંદન."></p>
+<a id="farmersPost" href="https://www.instagram.com/p/DhRib_EstAY/" target="_blank" rel="noopener" data-t="Open on Instagram ↗|Instagram पर देखें ↗|Instagram પર જુઓ ↗"></a></div>
+<div class="embed"><button type="button" id="showPost" style="width:100%;height:100%;background:linear-gradient(#082a1922,#082a19aa),url('images/framehouse03.jpg') center/cover"><span class="pill" data-t="View Farmers’ Day post|किसान दिवस की पोस्ट देखें|કિસાન દિવસની પોસ્ટ જુઓ"></span></button></div>
+<script>
+document.getElementById('showPost').onclick=function(){
+  const frame=document.createElement('iframe');
+  frame.src=document.getElementById('farmersPost').href+'embed/';
+  frame.title='Farmers’ Day · @pk.krushi.farm';
+  frame.allowFullscreen=true;
+  this.replaceWith(frame);
+};
+</script>
 </section>
 <section class="split" id="farm">
 <img loading="lazy" src="images/pic1.jpg" alt="Farm landscape in Dantiwada">
