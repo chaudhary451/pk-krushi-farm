@@ -104,19 +104,86 @@ const nearby=new IntersectionObserver(entries=>{
     if(!entry.isIntersecting)continue;
     const target=entry.target;
     nearby.unobserve(target);
-    if(target.id==='forecast')loadWeather();
+    if(target.id==='forecast')startWeather();
     else target.src=target.dataset.src;
   }
 },{rootMargin:'300px'});
 nearby.observe($('forecast'));
 nearby.observe(document.querySelector('.map'));
 
-function loadWeather(){
-fetch('https://api.open-meteo.com/v1/forecast?latitude=24.289709&longitude=72.357384&current=temperature_2m')
-.then(r=>r.json()).then(({current})=>{
-  if(Number.isFinite(current?.temperature_2m)){
-    $('weather').textContent=current.temperature_2m+' °C';
-    $('weather').hidden=false;$('unavailable').hidden=true;
-  }
-}).catch(()=>{});
+
+const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=24.289709&longitude=72.357384&timezone=Asia%2FKolkata&forecast_days=7&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset';
+let report,weatherStarted=false,busy=false,lastCheck=0;
+const refreshMs=300000;
+const localText=text=>text.split('|')[['en','hi','gu'].indexOf(language.value)];
+const indiaTime=value=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(value);
+const measure=(n,unit)=>Number.isFinite(n)?Math.round(n)+unit:'—';
+function skyIcon(code,day=true){
+  const sun='<circle cx="24" cy="22" r="10" fill="#ffd477"/><path stroke="#ffd477" stroke-width="3" d="M24 3v4m0 30v4M5 22h4m30 0h4M10 8l3 3m22 22 3 3M10 36l3-3M35 11l3-3"/>';
+  const moon='<path fill="#ffe99d" d="M31 6a17 17 0 1 0 11 25A18 18 0 0 1 31 6"/>';
+  const cloud='<path fill="#e3f2ef" d="M12 32a9 9 0 0 1 0-18 12 12 0 0 1 23 2 8 8 0 1 1 1 16Z"/>';
+  let art=cloud,label='Cloudy|बादल|વાદળછાયું';
+  if(code==null){art='';label='Unknown|अज्ञात|અજ્ઞાત'}
+  else if(code===0){art=day?sun:moon;label='Clear|साफ़ आसमान|સ્વચ્છ આકાશ'}
+  else if(code<=2){art='<g transform="translate(12 0) scale(.7)">'+(day?sun:moon)+'</g><g transform="translate(0 8)">'+cloud+'</g>';label='Partly cloudy|हल्के बादल|આંશિક વાદળછાયું'}
+  else if(code>=95){art+='<path fill="#ffd477" d="M24 24h10l-8 9h6L17 47l4-11h-6Z"/>';label='Thunderstorms|गरज और बारिश|ગાજવીજ'}
+  else if((code>=71&&code<=77)||code===85||code===86){art+='<path stroke="white" stroke-width="4" d="M14 39h3m6 3h3m6-3h3"/>';label='Snow|बर्फ़|હિમવર્ષા'}
+  else if(code>=51){art+='<path stroke="#91d8ff" stroke-width="3" d="M16 35l-4 9m14-9-4 9m14-9-4 9"/>';label='Rain|बारिश|વરસાદ'}
+  else if(code>=45){art+='<path stroke="#c8d8dc" stroke-width="3" d="M8 37h31M14 43h28"/>';label='Fog|कोहरा|ધુમ્મસ'}
+  const text=localText(label);
+  return {text,svg:'<svg viewBox="0 0 48 48" role="img" aria-label="'+text+'">'+art+'</svg>'};
 }
+function renderWeather(){
+  if(!report)return;
+  const {current:c,daily:d}=report;
+  const icon=skyIcon(c.weather_code,c.is_day===1);
+  $('weather').textContent=measure(c.temperature_2m,'°C');
+  $('nowIcon').innerHTML=icon.svg;
+  $('skyLabel').textContent=icon.text;
+  const solar=t=>t?indiaTime(new Date(t+'+05:30')):'—';
+  [measure(c.relative_humidity_2m,'%'),measure(c.wind_speed_10m,' km/h'),measure(d.precipitation_probability_max[0],'%'),solar(d.sunrise[0]),solar(d.sunset[0])].forEach((v,i)=>$('stat'+i).textContent=v);
+  const weekday=new Intl.DateTimeFormat(language.value+'-IN',{weekday:'short',day:'numeric',timeZone:'Asia/Kolkata'});
+  $('week').innerHTML=d.time.map((t,i)=>{
+    const name=i?weekday.format(new Date(t+'T12:00:00+05:30')):localText('Today|आज|આજે');
+    return '<div class="day"><b>'+name+'</b>'+skyIcon(d.weather_code[i]).svg+'<div>'+measure(d.temperature_2m_max[i],'°')+' / '+measure(d.temperature_2m_min[i],'°')+'</div><span>'+measure(d.precipitation_probability_max[i],'%')+'</span></div>';
+  }).join('');
+  $('asOf').textContent=indiaTime(new Date(c.time+'+05:30'));
+  $('conditions').hidden=false;
+}
+async function loadWeather(){
+  if(busy||document.hidden)return;
+  busy=true;
+  lastCheck=Date.now();
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  $('retryWeather').disabled=true;
+  try{
+    const response=await fetch(weatherURL,{signal:controller.signal,cache:'no-store'});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!Number.isFinite(data.current?.temperature_2m)||!data.current.time||data.daily?.time?.length!==7)throw Error();
+    report=data;
+    renderWeather();
+    $('wxStatus').hidden=true;
+    $('retryWeather').hidden=true;
+  }catch{
+    const status=$('wxStatus');
+    status.dataset.t=report?'Showing previous data|पिछली जानकारी दिखाई गई है|જૂની માહિતી બતાવી છે':'Weather unavailable|मौसम की जानकारी उपलब्ध नहीं है|હવામાનની માહિતી ઉપલબ્ધ નથી';
+    status.textContent=localText(status.dataset.t);
+    status.hidden=false;
+    $('retryWeather').hidden=false;
+  }finally{
+    clearTimeout(timer);
+    busy=false;
+    $('retryWeather').disabled=false;
+  }
+}
+function startWeather(){
+  if(weatherStarted)return;
+  weatherStarted=true;
+  loadWeather();
+  setInterval(loadWeather,refreshMs);
+  document.addEventListener('visibilitychange',()=>{if(Date.now()-lastCheck>=refreshMs)loadWeather()});
+}
+$('retryWeather').onclick=loadWeather;
+language.addEventListener('change',renderWeather);
