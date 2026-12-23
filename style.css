@@ -21,7 +21,7 @@ h1,h2{font:normal clamp(36px,4.7vw,74px)/1.12 Georgia,serif;letter-spacing:-.035
 h1{font-size:clamp(48px,8vw,118px);line-height:1}
 em,.hero small{color:var(--gold)}
 small{font-weight:700;text-transform:uppercase;letter-spacing:.14em}
-h1{animation:appear .8s .12s both;text-shadow:0 4px 24px #0008;font-weight:700}
+h1{animation:appear .8s .12s both;text-shadow:0 4px 24px #0008;font-weight:600}
 @keyframes appear{from{opacity:0;transform:translateY(12px)}}
 .pill,.round{display:inline-block;border-radius:40px;padding:12px 20px;background:var(--gold);color:#192e21;font-weight:650}
 .secondary,.round{color:white;background:#163b30ae;border:1px solid #ffffff96}
@@ -74,14 +74,12 @@ nav a:hover,nav a:focus-visible{background:#e3eadb}
 .shortcuts{margin-left:auto;gap:24px;font-size:15px}
 @media(min-width:1051px){header #lang{margin-left:10px}}
 .insta,.ig-action{display:inline-flex;text-decoration:none;font-size:15px;font-weight:650;line-height:1.4}
-.insta span{font-size:1.22em}
 .insta:hover,.shortcuts>a:hover{text-decoration:underline}
 .ig-action,header .insta,#contact .insta{padding:11px 18px;border-radius:32px;color:white;background:var(--green)}
 header .insta,#contact .insta{background:linear-gradient(110deg,#6132a9,#b01860 65%,#b33616)}
 #latest .ig-action{background:var(--gold);color:var(--green)}
 #contact .insta{justify-self:center;padding:16px 26px;font-size:18px}
 #contact{background:linear-gradient(115deg,#fff9ea,#f8eddd)}
-nav a:before{content:attr(data-icon);margin-right:7px}
 nav a{display:flex;align-items:center;line-height:1.35}
 .welcome{margin:0 auto 28px;font-size:clamp(16px,1.5vw,21px);max-width:42ch;text-shadow:0 2px 6px #0008}
 .mobile-social{display:none}
@@ -111,3 +109,18 @@ nav a{font-size:14px;padding:10px 4px}
 .hero .pill{font-size:13px;padding:12px}
 footer{flex-direction:column;align-items:start}
 }
+
+html:has(#viewer[open]){overflow:hidden}
+#viewer{overscroll-behavior:contain}
+#viewer .round{min-width:46px;min-height:46px}
+.brand,h1,h2{font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif}
+.brand{font-size:clamp(17px,1.45vw,23px);letter-spacing:-.025em;font-weight:700}
+h1{letter-spacing:-.045em;line-height:1.04}
+h1 em{display:inline-block;font-weight:400;letter-spacing:-.03em}
+h2{font-weight:500;line-height:1.14;text-wrap:balance}
+#farm h2,#contact h2{font-style:italic}
+:lang(hi) h2,:lang(gu) h2{font-family:"Noto Serif Devanagari","Noto Serif Gujarati",serif;line-height:1.35;letter-spacing:normal;font-style:normal!important}
+.insta svg{flex:none}
+@media(max-width:780px){header .brand{font-size:16px;line-height:1.1}}
+@media(max-width:430px){header .brand{font-size:14px}}
+@media(max-width:360px){header .brand{font-size:0}}
