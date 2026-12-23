@@ -32,7 +32,8 @@ new IntersectionObserver(([entry])=>{
 const allMedia=['images/framehouse03.jpg','video/frameHOusereel.mp4','images/framehouse01.jpg','video/HarshadChhapri%20.mp4','images/pic1.jpg','video/FramehouseReel2%20.mp4'];
 const viewer=$('viewer'), screenBox=$('screen');
 let media=[],current=0,startX;
-function show(i){
+// Keep one browser history entry per gallery session, even after swiping.
+function show(i,restoring=false){
   current=(i+media.length)%media.length;
   const src=media[current], video=src.endsWith('.mp4');
   const item=document.createElement(video?'video':'img');
@@ -41,6 +42,11 @@ function show(i){
   item.src=src;
   screenBox.replaceChildren(item);
   $('count').textContent=(current+1)+' / '+media.length;
+  if(!restoring){
+    const state={...history.state,pkFarmMedia:src};
+    if(viewer.open)history.replaceState(state,'');
+    else history.pushState(state,'');
+  }
   if(!viewer.open){film.pause();viewer.showModal()}
 }
 allMedia.forEach((src,i)=>{
@@ -58,8 +64,30 @@ allMedia.forEach((src,i)=>{
 });
 $('prev').onclick=()=>show(current-1);
 $('next').onclick=()=>show(current+1);
-$('close').onclick=()=>viewer.close();
-viewer.onclose=()=>{screenBox.replaceChildren();updateFilm()};
+function syncViewer(){
+  const src=history.state?.pkFarmMedia;
+  if(!allMedia.includes(src)){
+    if(viewer.open)viewer.close();
+    return;
+  }
+  media=allMedia.filter(path=>path.endsWith('.mp4')===src.endsWith('.mp4'));
+  show(media.indexOf(src),true);
+}
+function closeViewer(){
+  if(!viewer.open)return;
+  viewer.close();
+  if(history.state?.pkFarmMedia)history.back();
+}
+window.addEventListener('popstate',syncViewer);
+$('close').onclick=closeViewer;
+viewer.oncancel=e=>{e.preventDefault();closeViewer()};
+viewer.onclose=()=>{
+  if(viewer.open)return;
+  screenBox.querySelector('video')?.pause();
+  screenBox.replaceChildren();
+  updateFilm();
+};
+if(history.state?.pkFarmMedia)syncViewer();
 viewer.onkeydown=e=>{
   if(e.target.tagName==='VIDEO')return;
   if(e.key==='ArrowLeft')show(current-1);
