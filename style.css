@@ -42,9 +42,8 @@ section,footer{padding:5vw 7%}
 .tile b{position:absolute;display:grid;place-items:center;inset:0;color:white;background:#0003;font-size:32px}
 dialog{background:#10241b;color:white;border:none;border-radius:18px;width:min(94%,940px);padding:12px}
 dialog::backdrop{background:#07170feb}
-#screen>*{height:68svh;object-fit:contain}
+#screen>*{height:min(68svh,calc(100dvh - 120px));object-fit:contain}
 dialog .row{margin-top:10px;gap:5px}
-
 @media(max-width:780px){
 header{font-size:14px}
 .brand img{width:62px;height:62px}.split{grid-template-columns:1fr;gap:24px}
@@ -55,18 +54,11 @@ section,footer{padding:44px 5%}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
 section{scroll-margin-top:112px;border-bottom:1px solid #204b3020}
-#menu{order:3}#lang{margin-left:auto;min-width:0}
-summary{cursor:pointer;list-style:none;white-space:nowrap}
-summary::-webkit-details-marker{display:none}
-nav{position:absolute;top:calc(100% + 7px);right:0;background:var(--paper);padding:14px;display:grid;grid-template-columns:1fr 1fr;width:min(92vw,460px);gap:4px;border-radius:20px;box-shadow:0 18px 45px #0a241f40;max-height:70svh;overflow:auto}
-nav a{padding:10px;border-radius:12px;font-size:15px}
-nav a:hover,nav a:focus-visible{background:#e3eadb}
+#lang{margin-left:auto;min-width:0}
 #gallery,#forecast,#location{background:#edf0df}
-
+#visit .pill{justify-self:start}
 #visit p{max-width:65ch}
-
 @media(max-width:780px){.grid .tile:first-child{grid-column:1/-1;aspect-ratio:1.6}}
 @media(max-width:430px){header .brand{font-size:12px;line-height:1.2;max-width:130px;gap:5px}header{padding:4px 10px 4px 4px;font-size:13px}select{max-width:78px}}
 /* Profile links and visitor navigation */
@@ -80,7 +72,6 @@ header .insta,#contact .insta{background:linear-gradient(110deg,#6132a9,#b01860 
 #latest .ig-action{background:var(--gold);color:var(--green)}
 #contact .insta{justify-self:center;padding:16px 26px;font-size:18px}
 #contact{background:linear-gradient(115deg,#fff9ea,#f8eddd)}
-nav a{display:flex;align-items:center;line-height:1.35}
 .welcome{margin:0 auto 28px;font-size:clamp(16px,1.5vw,21px);max-width:42ch;text-shadow:0 2px 6px #0008}
 .mobile-social{display:none}
 .gallery-title{justify-content:space-between}
@@ -96,20 +87,17 @@ nav a{display:flex;align-items:center;line-height:1.35}
 }
 @media(max-width:1050px){
 .shortcuts{display:none}
-
 .mobile-social{display:block;margin-top:24px}
 }
 @media(max-width:780px){
 #contact .insta{justify-self:start;font-size:16px}
 #contact h2{margin-bottom:0}
 .gallery-title h2{font-size:clamp(28px,7vw,36px)}
-nav a{font-size:14px;padding:10px 4px}
 .hero small{font-size:11px;letter-spacing:.09em}
 .hero .actions{gap:10px}
 .hero .pill{font-size:13px;padding:12px}
 footer{flex-direction:column;align-items:start}
 }
-
 html:has(#viewer[open]){overflow:hidden}
 #viewer{overscroll-behavior:contain}
 #viewer .round{min-width:46px;min-height:46px}
@@ -124,7 +112,6 @@ h2{font-weight:500;line-height:1.14;text-wrap:balance}
 @media(max-width:780px){header .brand{font-size:16px;line-height:1.1}}
 @media(max-width:430px){header .brand{font-size:14px}}
 @media(max-width:360px){header .brand{font-size:0}}
-
 .sky{background:linear-gradient(115deg,#0c352a,#205441);padding:clamp(18px,4vw,54px);border-radius:26px;color:#fffdf3;font-variant-numeric:tabular-nums}
 .sky [hidden]{display:none}
 .today,.readings,#week{display:flex;align-items:center;gap:16px}
